@@ -6,7 +6,8 @@
   "applies_to": {
     "dear-imgui": {
       "versions": [
-        "1.93.0"
+        "1.93.0",
+        "1.93.1"
       ],
       "variants": [
         "docking"
