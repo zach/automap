@@ -1,6 +1,7 @@
 {
   "name": "imgui",
-  "version": "1.93.1",
+  "version": "1.93.0",
+  "port-version": 1,
   "description": "Bloat-free Immediate Mode Graphical User interface for C++ with minimal dependencies. Automap's build of the port: its SDL3 bindings depend on sdl3 without its default features, so a composition's own choice of SDL3 features is what vcpkg builds. vcpkg's port asks for SDL3's defaults, which on Linux switch on IBus and, with it, D-Bus and libsystemd.",
   "homepage": "https://github.com/ocornut/imgui",
   "license": "MIT",
