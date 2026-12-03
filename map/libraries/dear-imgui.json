@@ -118,6 +118,109 @@
           "web": true
         }
       }
+    },
+    {
+      "version": "1.93.1",
+      "released": "2026-11-26",
+      "security_fix": false,
+      "pin": {
+        "tag": "v1.93.1-docking",
+        "commit": "144727fad6ded3055d388dadc4072c9c25ee1891",
+        "content_hash": "sha512:2f4383abab4f01fe9787d63a2fe4684eb51d9eba4c626568afcf6817aad0e04463f5079c4508de4ea09f9cd2326fafb62018b447c30de45c63128d24c903959a"
+      },
+      "build_backend": {
+        "vcpkg": {
+          "port": "imgui",
+          "registry": "automap",
+          "port_version": 0
+        }
+      },
+      "cmake": {
+        "package": "imgui",
+        "targets": [
+          "imgui::imgui"
+        ]
+      },
+      "variants": [
+        {
+          "name": "docking",
+          "build_options": {
+            "vcpkg_features": "docking-experimental,sdl3-binding,sdlgpu3-binding"
+          },
+          "description": "The docking branch, built with its SDL3 platform and SDL_GPU renderer backends from the same commit, from the Automap registry's port: vcpkg's port asks for SDL3 with its default features, which on Linux switch on IBus, D-Bus and libsystemd whatever the composition's SDL3 variant says; Automap's asks for SDL3 without them."
+        }
+      ],
+      "facts": {
+        "allocation": {
+          "hook_style": "function-pointer-globals",
+          "hooks": [
+            {
+              "api": "ImGui::SetAllocatorFunctions",
+              "signature": "void(ImGuiMemAllocFunc, ImGuiMemFreeFunc, void*)"
+            }
+          ],
+          "aligned": false,
+          "install_before": "ImGui::CreateContext()",
+          "query": "ImGui::GetAllocatorFunctions"
+        },
+        "math-types": {
+          "types": [
+            {
+              "name": "ImVec2",
+              "scalar": "float"
+            },
+            {
+              "name": "ImVec4",
+              "scalar": "float"
+            }
+          ],
+          "handedness": "screen space: origin at the top left, y down"
+        },
+        "diagnostics": {
+          "log_hook": null,
+          "assert_hook": "compile-time IM_ASSERT only",
+          "query": null
+        },
+        "lifecycle": {
+          "init_steps": [
+            {
+              "phase": "memory",
+              "step": "dear-imgui:SetAllocatorFunctions"
+            },
+            {
+              "phase": "systems",
+              "step": "dear-imgui:CreateContext"
+            }
+          ],
+          "shutdown_steps": [
+            {
+              "phase": "systems",
+              "step": "dear-imgui:DestroyContext"
+            }
+          ],
+          "reloadable": true
+        },
+        "build-flags": {
+          "abi_defines": [
+            "ImDrawIdx",
+            "IMGUI_USE_WCHAR32",
+            "IMGUI_USER_CONFIG"
+          ],
+          "self_check": "ImGui::DebugCheckVersionAndDataLayout(), which IMGUI_CHECKVERSION() calls; it asserts on a mismatch",
+          "min_language_standard": "C++11",
+          "exceptions": "never-thrown",
+          "rtti": "no-constraint"
+        },
+        "platform": {
+          "targets": [
+            "windows-x64-msvc",
+            "linux-x64-clang",
+            "macos-arm64-appleclang"
+          ],
+          "headless": "runs wherever its backends run",
+          "web": true
+        }
+      }
     }
   ]
 }
