@@ -25,15 +25,15 @@
     },
     "platform": "windows-x64-msvc",
     "level": "probed",
-    "produced_at": "2026-11-11T00:07:55Z",
-    "map_release": "git:ac1501c355b11f3adbfa8c9dd475ac9fb9b6fc01",
+    "produced_at": "2026-12-03T07:35:02Z",
+    "map_release": "git:01ac595a93ef450975521c92a04efbca67127082",
     "conditions": {
       "build_type": "Debug",
-      "compiler": "Microsoft (R) C/C++ Optimizing Compiler Version 19.51.36260 for x64",
+      "compiler": "Microsoft (R) C/C++ Optimizing Compiler Version 19.52.37029 for x64",
       "environment": {
         "AUTOMAP_MINIAUDIO_BACKEND": "null"
       },
-      "runner_image": "win25-vs2026 20261103.298.1",
+      "runner_image": "win25-vs2026 20261123.321.1",
       "sanitizers": {}
     },
     "results": [

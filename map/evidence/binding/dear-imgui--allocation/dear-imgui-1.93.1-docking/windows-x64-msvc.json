@@ -1,0 +1,55 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "pkg:github/ocornut/imgui@v1.93.1-docking",
+      "digest": {
+        "gitCommit": "144727fad6ded3055d388dadc4072c9c25ee1891",
+        "sha512": "2f4383abab4f01fe9787d63a2fe4684eb51d9eba4c626568afcf6817aad0e04463f5079c4508de4ea09f9cd2326fafb62018b447c30de45c63128d24c903959a"
+      }
+    }
+  ],
+  "predicateType": "https://github.com/zach/automap/evidence/v1",
+  "predicate": {
+    "subject_kind": "binding",
+    "subject_detail": {
+      "contract": "allocation",
+      "contract_version": "1.0.0",
+      "pin": {
+        "commit": "144727fad6ded3055d388dadc4072c9c25ee1891",
+        "content_hash": "sha512:2f4383abab4f01fe9787d63a2fe4684eb51d9eba4c626568afcf6817aad0e04463f5079c4508de4ea09f9cd2326fafb62018b447c30de45c63128d24c903959a",
+        "library": "dear-imgui",
+        "variant": "docking",
+        "version": "1.93.1"
+      }
+    },
+    "platform": "windows-x64-msvc",
+    "level": "probed",
+    "produced_at": "2026-12-03T07:36:09Z",
+    "map_release": "git:01ac595a93ef450975521c92a04efbca67127082",
+    "conditions": {
+      "build_type": "Debug",
+      "compiler": "Microsoft (R) C/C++ Optimizing Compiler Version 19.52.37029 for x64",
+      "environment": {},
+      "runner_image": "win25-vs2026 20261123.321.1",
+      "sanitizers": {}
+    },
+    "results": [
+      {
+        "rule": "allocation.hooks-before-first-allocation",
+        "library": "dear-imgui",
+        "status": "pass"
+      },
+      {
+        "rule": "allocation.routed-through-facade",
+        "library": "dear-imgui",
+        "status": "pass"
+      }
+    ],
+    "verifier": {
+      "kind": "automap-ci",
+      "id": "https://github.com/zach/automap/.github/workflows/verify-map.yml@refs/heads/main",
+      "signed": true
+    }
+  }
+}
