@@ -85,6 +85,72 @@
           "web": true
         }
       }
+    },
+    {
+      "version": "1.0.2",
+      "released": "2026-11-30",
+      "security_fix": false,
+      "pin": {
+        "tag": "v1.0.2",
+        "commit": "b19b9b410bfe17be11cb64819b59ad1f6a9a18e2",
+        "content_hash": "sha512:beb387c8e0916504b594da32cdb215463c08c0590ac278ef1350e48d670268d3b448ef5c5c84fbc884966653b5eff6600d59c88c809864d8c6ad25c9ee2ae60e"
+      },
+      "build_backend": {
+        "vcpkg": {
+          "port": "fastgltf",
+          "registry": "automap",
+          "port_version": 0
+        }
+      },
+      "cmake": {
+        "package": "fastgltf",
+        "targets": [
+          "fastgltf::fastgltf"
+        ]
+      },
+      "variants": [
+        {
+          "name": "default",
+          "build_options": {},
+          "description": "fastgltf as the fastgltf port builds it: the compiled library on vcpkg's simdjson and simdutf, with fastgltf's default options."
+        }
+      ],
+      "facts": {
+        "assets": {
+          "usage": "both",
+          "file_io_hook": "fastgltf::GltfDataBuffer::FromBytes for the glTF or GLB file, and buffers loaded by the caller into sources::Array when Options::LoadExternalBuffers is left off",
+          "reload_hook": null,
+          "output_settings": [
+            "fastgltf::Options",
+            "fastgltf::Extensions passed to the Parser",
+            "fastgltf::Category"
+          ]
+        },
+        "lifecycle": {
+          "init_steps": [],
+          "shutdown_steps": [],
+          "reloadable": true
+        },
+        "build-flags": {
+          "abi_defines": [
+            "FASTGLTF_USE_64BIT_FLOAT"
+          ],
+          "self_check": null,
+          "min_language_standard": "C++20",
+          "exceptions": "never-thrown",
+          "rtti": "no-constraint",
+          "consumer_flags": "FASTGLTF_USE_64BIT_FLOAT changes fastgltf's types; fastgltf::fastgltf's interface carries the port's value, and a translation unit that defines another before including fastgltf breaks the layout silently."
+        },
+        "platform": {
+          "targets": [
+            "windows-x64-msvc",
+            "linux-x64-clang",
+            "macos-arm64-appleclang"
+          ],
+          "headless": "",
+          "web": true
+        }
+      }
     }
   ]
 }
