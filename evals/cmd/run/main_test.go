@@ -20,8 +20,8 @@ func TestEveryTaskLoads(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if task.ID != id || task.Request == "" || task.Pass.Level == "" && !task.Pass.Ejected {
-			t.Errorf("task %s: %+v needs its id, a request and the level it must reach, or to be an eject task", id, task)
+		if task.ID != id || task.Request == "" || task.Pass.Level == "" && !task.Pass.Ejected && !task.Pass.Explains {
+			t.Errorf("task %s: %+v needs its id, a request and the level it must reach, or to be an eject or explain task", id, task)
 		}
 		if task.Repo != "" {
 			if _, err := os.Stat("../../tasks/" + id + "/" + task.Repo); err != nil {
@@ -232,5 +232,59 @@ func TestTheTestbedToGameTask(t *testing.T) {
 	}
 	if task.Pass.Executable != "skyhook" || len(task.Pass.AbsentLibraries) != 1 || task.Pass.Level != "probed" || len(task.Setup) != 2 {
 		t.Errorf("testbed-to-game: %+v should start from a testbed with Tracy and pass at probed as skyhook without it", task)
+	}
+}
+
+// An explain task passes when the answer names every library in the lock,
+// by its id or its name, and each pairing's two libraries together on one
+// line (ADR-0087).
+func TestGradeAnExplanation(t *testing.T) {
+	var task Task
+	task.Pass.Explains = true
+	names := map[string]string{"sdl3": "SDL3", "dear-imgui": "Dear ImGui"}
+	pairings := [][2]string{{"dear-imgui", "sdl3"}}
+	for _, c := range []struct {
+		name, answer string
+		pass         bool
+	}{
+		{"names both and the pairing", "Your engine has two libraries.\n- SDL3 owns the window.\n- Dear ImGui draws the tools UI, and its pairing glue renders it through SDL3's GPU device.", true},
+		{"ids and spelling vary", "sdl3 and dear-imgui; the DearImGui-SDL3 pairing connects them.", true},
+		{"a library left out", "SDL3 owns the window and the GPU device.", false},
+		{"the pairing never stated", "SDL3 owns the window.\nDear ImGui draws the UI.", false},
+	} {
+		o := outcome{Answer: c.answer, Names: names, Pairings: pairings}
+		if status, reason := grade(&task, o); (status == "pass") != c.pass {
+			t.Errorf("%s: %s (%s), want pass %v", c.name, status, reason, c.pass)
+		}
+	}
+}
+
+// The fifth measure: testbed-explain passed within five minutes.
+func TestTheExplainMeasure(t *testing.T) {
+	for _, c := range []struct {
+		task TaskResult
+		met  bool
+	}{
+		{TaskResult{ID: "testbed-explain", Status: "pass", DurationSec: 120}, true},
+		{TaskResult{ID: "testbed-explain", Status: "fail", DurationSec: 120}, false},
+		{TaskResult{ID: "testbed-explain", Status: "pass", DurationSec: 301}, false},
+	} {
+		m := measures([]TaskResult{c.task}, "warm", nil, nil)
+		if m.ExplainEngine == nil || m.ExplainEngine.Met != c.met || m.ExplainEngine.Seconds != c.task.DurationSec {
+			t.Errorf("%+v: explain measure %+v, want met %v", c.task, m.ExplainEngine, c.met)
+		}
+	}
+	if m := measures([]TaskResult{{ID: "testbed-explain", Status: "skipped"}}, "warm", nil, nil); m.ExplainEngine != nil {
+		t.Errorf("a skipped task gave the explain measure %+v", m.ExplainEngine)
+	}
+}
+
+func TestTheTestbedExplainTask(t *testing.T) {
+	task, err := loadTask("../../..", "testbed-explain")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !task.Pass.Explains || task.TimeoutMinutes != 5 || len(task.Setup) == 0 {
+		t.Errorf("testbed-explain: %+v, want an explain task from a started testbed with a 5-minute limit", task)
 	}
 }

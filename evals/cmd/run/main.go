@@ -53,9 +53,12 @@ type Task struct {
 	// longer have.
 	//
 	// An eject task's pass is instead the composition gone and the repo
-	// building and passing its smoke test without Automap.
+	// building and passing its smoke test without Automap. An explain
+	// task's is the session's answer naming every library in the lock and
+	// every pairing in the manifest (ADR-0087).
 	Pass struct {
 		Ejected         bool              `json:"ejected,omitempty"`
+		Explains        bool              `json:"explains,omitempty"`
 		Level           string            `json:"level"`
 		Slots           map[string]string `json:"slots,omitempty"`
 		Libraries       []string          `json:"libraries,omitempty"`
@@ -78,18 +81,28 @@ type Report struct {
 	// ejected, the share that build and pass their smoke test without
 	// Automap.
 	Eject *EjectMeasure `json:"eject,omitempty"`
-	// Measures are the four v1 measures (ADR-0063), as far as this run and
-	// the map's measures given with -freshness compute them.
+	// Measures are the v1 measures (ADR-0063) and explaining the engine
+	// (ADR-0087), as far as this run and the map's measures given with
+	// -freshness compute them.
 	Measures Measures `json:"measures"`
 }
 
-// Measures are the four v1 measures (ADR-0063). Each is present when the
-// run could compute it, with whether it met its target.
+// Measures are the four v1 measures (ADR-0063) and explaining the engine
+// (ADR-0087). Each is present when the run could compute it, with whether
+// it met its target.
 type Measures struct {
 	RequestToTestbed    *Timing    `json:"request_to_testbed,omitempty"`
 	FirstAttemptSuccess *Share     `json:"first_attempt_success,omitempty"`
 	Freshness           *Freshness `json:"freshness,omitempty"`
 	Eject               *Share     `json:"eject,omitempty"`
+	ExplainEngine       *Duration  `json:"explain_engine,omitempty"`
+}
+
+// Duration is the explain measure: the testbed-explain task's duration,
+// met when it passed within 5 minutes.
+type Duration struct {
+	Seconds float64 `json:"seconds"`
+	Met     bool    `json:"met"`
 }
 
 // Timing is the request-to-running-testbed measure: the testbed-start
@@ -416,6 +429,16 @@ func runTask(root string, t *Task, model, automap, mapDir, cache string) (TaskRe
 		return r, used
 	}
 
+	if t.Pass.Explains {
+		o, err := explainOutcome(repo, automap, env, session.Result)
+		if err != nil {
+			r.Status, r.Reason = "fail", err.Error()
+			return r, used
+		}
+		r.Status, r.Reason = grade(t, o)
+		return r, used
+	}
+
 	if t.Pass.Ejected {
 		o := outcome{Ejected: !exists(filepath.Join(repo, "automap.manifest.json")) && !exists(filepath.Join(repo, "automap.lock.json"))}
 		if o.Ejected {
@@ -665,12 +688,20 @@ type outcome struct {
 	MapRelease, NewestRelease string
 	// Executable is the CMake target the manifest names.
 	Executable string
+	// An explain task's: the session's final answer, each library in the
+	// lock by id with its name, and the manifest's pairings.
+	Answer   string
+	Names    map[string]string
+	Pairings [][2]string
 }
 
 // grade judges a session's outcome: verify reached the task's level, and
 // the manifest puts each library the task names in its slot. It is a pure
 // function.
 func grade(t *Task, o outcome) (status, reason string) {
+	if t.Pass.Explains {
+		return gradeExplanation(o)
+	}
 	if t.Pass.Ejected {
 		switch {
 		case !o.Ejected:
@@ -732,6 +763,8 @@ const (
 	evidenceTarget   = 0.95
 	ejectTarget      = 1.0
 	testbedStartTask = "testbed-start"
+	explainTarget    = 5 * time.Minute
+	explainTask      = "testbed-explain"
 )
 
 // measures computes the four v1 measures from a run's task results, the
@@ -741,6 +774,9 @@ func measures(tasks []TaskResult, cache string, eject *EjectMeasure, fresh *mapM
 	var m Measures
 	var passed, graded int
 	for _, t := range tasks {
+		if t.ID == explainTask && t.Status != "skipped" {
+			m.ExplainEngine = &Duration{Seconds: t.DurationSec, Met: t.Status == "pass" && t.DurationSec <= explainTarget.Seconds()}
+		}
 		if t.ID == testbedStartTask && t.Status != "skipped" {
 			m.RequestToTestbed = &Timing{Seconds: t.DurationSec, Cache: cache,
 				Met: t.Status == "pass" && cache == "warm" && t.DurationSec <= testbedTarget.Seconds()}
@@ -801,5 +837,83 @@ func (m Measures) summary() string {
 	if s := m.Eject; s != nil {
 		fmt.Fprintf(&b, "measure 4, eject: %d of %d (%.0f%%, target %.0f%%): %s\n", s.Of, s.Out, s.Share*100, s.Target*100, met(s.Met))
 	}
+	if d := m.ExplainEngine; d != nil {
+		fmt.Fprintf(&b, "measure 5, explaining the engine: %.0fs (target %.0fs): %s\n", d.Seconds, explainTarget.Seconds(), met(d.Met))
+	}
 	return b.String()
+}
+
+// explainOutcome reads what an explain task is graded against: the
+// session's answer, each library in the lock with its name (from automap
+// audit, which reads the lock and map without building), and the
+// manifest's pairings.
+func explainOutcome(repo, automap string, env []string, answer string) (outcome, error) {
+	o := outcome{Answer: answer, Names: map[string]string{}}
+	audit := exec.Command(automap, "audit", "--json")
+	audit.Dir, audit.Env = repo, env
+	out, _ := audit.Output()
+	var result struct {
+		Entries []struct {
+			ID   string `json:"id"`
+			Name string `json:"name"`
+		} `json:"entries"`
+	}
+	json.Unmarshal(out, &result)
+	for _, e := range result.Entries {
+		o.Names[e.ID] = e.Name
+	}
+	if len(o.Names) == 0 {
+		return o, fmt.Errorf("automap audit listed no libraries: %s", out)
+	}
+	var manifest struct {
+		Glue struct {
+			Pairings map[string]any `json:"pairings"`
+		} `json:"glue"`
+	}
+	if raw, err := os.ReadFile(filepath.Join(repo, "automap.manifest.json")); err == nil {
+		json.Unmarshal(raw, &manifest)
+	}
+	for key := range manifest.Glue.Pairings {
+		if a, b, ok := strings.Cut(key, "/"); ok {
+			o.Pairings = append(o.Pairings, [2]string{a, b})
+		}
+	}
+	slices.SortFunc(o.Pairings, func(x, y [2]string) int { return strings.Compare(x[0]+"/"+x[1], y[0]+"/"+y[1]) })
+	return o, nil
+}
+
+// gradeExplanation judges an explain task's answer: it names every
+// library, by its id or its name, and each pairing's two libraries on one
+// line. Names are compared on letters and digits alone, ignoring case. It
+// is a pure function.
+func gradeExplanation(o outcome) (status, reason string) {
+	squash := func(s string) string {
+		var b strings.Builder
+		for _, r := range strings.ToLower(s) {
+			if r >= 'a' && r <= 'z' || r >= '0' && r <= '9' {
+				b.WriteRune(r)
+			}
+		}
+		return b.String()
+	}
+	names := func(text, lib string) bool {
+		t := squash(text)
+		return strings.Contains(t, squash(lib)) || o.Names[lib] != "" && strings.Contains(t, squash(o.Names[lib]))
+	}
+	libs := make([]string, 0, len(o.Names))
+	for lib := range o.Names {
+		libs = append(libs, lib)
+	}
+	slices.Sort(libs)
+	for _, lib := range libs {
+		if !names(o.Answer, lib) {
+			return "fail", "the answer doesn't name " + lib
+		}
+	}
+	for _, p := range o.Pairings {
+		if !slices.ContainsFunc(strings.Split(o.Answer, "\n"), func(line string) bool { return names(line, p[0]) && names(line, p[1]) }) {
+			return "fail", fmt.Sprintf("no line of the answer names %s and %s together, as their pairing does", p[0], p[1])
+		}
+	}
+	return "pass", ""
 }
