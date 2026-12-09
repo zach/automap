@@ -41,7 +41,7 @@ Always pass `--json` and act on the result: `ok`, a one-line `summary`, the `lev
 The `level` is the highest one reached: `none` (didn't build), `builds`, `smoke` (ran 120 headless frames and shut down cleanly) or `probed` (every applicable probed rule passed). Aim for `probed`.
 
 - `SYSTEM_PACKAGE_MISSING(<package>)`: a library needs a system package this machine lacks; nothing was built. The message has the one `apt-get install` line for everything missing. As a warning, it is a package only a headless run needs, such as a software GPU driver.
-- `BUILD_FAILED`: the message quotes the build log's first error; the details file is the whole log. Fix the build.
+- `BUILD_FAILED`: the message quotes the build log's first error; the details file is the whole log. When the error is in a file a recipe wrote, the failure's `library` and `recipe` name them: read that recipe's adaptation notes (`automap show recipe <recipe> --json`) before changing its glue or build fragment. With a `library` and no `recipe`, vcpkg failed building that library's port. With neither, the error is in your own code. Fix the build.
 - `FETCH_FAILED`: vcpkg couldn't download a source, and the message names the URL. Retry if the network was down. If this machine's network blocks the URL, nothing in the repo is wrong: run `automap vendor --json` on a machine that reaches it and commit `vendor/automap/`, which builds with no network.
 - `SMOKE_FAILED`: the executable crashed or didn't shut down cleanly. `INIT_FAILED(<call>)` names the startup call that failed.
 - A rule's failure code, such as `ALLOC_HOOK_LATE(<library>)`, `INIT_ORDER(<step> before <step>)` or `ABI_DEFINE_MISMATCH(<define>)`, names the rule and library. Read the details file, then fix the glue it points at.

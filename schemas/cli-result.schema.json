@@ -90,6 +90,10 @@
           "library": {
             "type": "string"
           },
+          "recipe": {
+            "type": "string",
+            "description": "BUILD_FAILED: the recipe whose file the build's first error is in, as library names the library it is about."
+          },
           "message": {
             "type": "string"
           },

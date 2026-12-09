@@ -75,6 +75,7 @@ type Failure struct {
 	Code        string `json:"code"`
 	Rule        string `json:"rule"`
 	Library     string `json:"library"`
+	Recipe      string `json:"recipe"`
 	Message     string `json:"message"`
 	DetailsFile string `json:"details_file"`
 }

@@ -35,6 +35,7 @@ type Failure struct {
 	Code        string
 	Rule        string
 	Library     string
+	Recipe      string
 	Message     string
 	DetailsFile string
 }
@@ -107,7 +108,7 @@ func Run(m *mapmodel.Map, man *composition.Manifest, lock *composition.Lock, opt
 	} else if err != nil {
 		out.Failures = append(out.Failures, Failure{Code: "BUILD_FAILED", Message: err.Error()})
 	} else if err := build(vcpkg, opts.Root, paths.build, paths.buildLog, platform, man.Executable.Target); err != nil {
-		out.Failures = append(out.Failures, buildFailure(in(paths.buildLog), paths.buildLog, "", err))
+		out.Failures = append(out.Failures, buildFailure(in(paths.buildLog), paths.buildLog, "", err, man, LibraryPorts(m, man, lock)))
 		if log, err := os.ReadFile(in(paths.buildLog)); err == nil {
 			if r := LinkMismatch(string(log)); r != nil {
 				linked = append(linked, *r)
@@ -130,7 +131,7 @@ func Run(m *mapmodel.Map, man *composition.Manifest, lock *composition.Lock, opt
 	// says why.
 	if built {
 		if err := build(vcpkg, opts.Root, paths.probeBuild, paths.probeBuildLog, platform, man.Executable.Target, "-DAUTOMAP_PROBE=ON"); err != nil {
-			out.Failures = append(out.Failures, buildFailure(in(paths.probeBuildLog), paths.probeBuildLog, "The probe build failed: ", err))
+			out.Failures = append(out.Failures, buildFailure(in(paths.probeBuildLog), paths.probeBuildLog, "The probe build failed: ", err, man, LibraryPorts(m, man, lock)))
 		} else {
 			err := runExecutable(opts.Root, paths.probeBuild, paths.probeLog, man.Executable.Target, env, paths.results)
 			harness, readErr := readResults(in(paths.results))
@@ -216,8 +217,9 @@ func Run(m *mapmodel.Map, man *composition.Manifest, lock *composition.Lock, opt
 // buildFailure is the failure for a build that failed, with why from its
 // log (file on disk, details as the result names it): FETCH_FAILED with
 // the URL when vcpkg couldn't download something, and otherwise
-// BUILD_FAILED with the log's first error.
-func buildFailure(file, details, prefix string, err error) Failure {
+// BUILD_FAILED with the log's first error and where in the composition it
+// is: the library, and the recipe whose file it is in.
+func buildFailure(file, details, prefix string, err error, man *composition.Manifest, ports map[string]string) Failure {
 	f := Failure{Code: "BUILD_FAILED", Message: prefix + err.Error(), DetailsFile: details}
 	log, readErr := os.ReadFile(file)
 	if readErr != nil {
@@ -234,8 +236,34 @@ func buildFailure(file, details, prefix string, err error) Failure {
 		f.Message += ". If this machine's network blocks it, run automap vendor on a machine that reaches it and commit vendor/automap/, which builds with no network; the build log has the details."
 	case d.Excerpt != "":
 		f.Message += ":\n" + d.Excerpt
+		a := Attribute(d.Excerpt, man, ports)
+		f.Library, f.Recipe = a.Library, a.Recipe
+		switch {
+		case a.Recipe != "":
+			f.Message += "\nThe error is in " + a.File + ", which recipe " + a.Recipe + " wrote for " + a.Library + ": automap show recipe " + a.Recipe + " --json has its adaptation notes."
+		case a.Library != "":
+			f.Message += "\nvcpkg failed building " + ports[a.Library] + ", the port " + a.Library + " comes from."
+		}
 	}
 	return f
+}
+
+// LibraryPorts is the vcpkg port each library in the composition comes
+// from, at the version the lock pins; an in-repo library has none.
+func LibraryPorts(m *mapmodel.Map, man *composition.Manifest, lock *composition.Lock) map[string]string {
+	out := map[string]string{}
+	for _, lib := range man.Libraries() {
+		l := m.Libraries[lib]
+		if l == nil || lock == nil {
+			continue
+		}
+		for _, v := range l.Versions {
+			if v.Version == lock.Pins[lib].Version && v.BuildBackend != nil {
+				out[lib] = v.BuildBackend.Vcpkg.Port
+			}
+		}
+	}
+	return out
 }
 
 func firstLine(s string) string {
