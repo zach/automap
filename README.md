@@ -44,6 +44,7 @@ $ automap extend jolt --json
 | `automap adopt` | Brings an existing CMake and vcpkg project under Automap. |
 | `automap verify` | Builds, runs the smoke test and probes, writes evidence. |
 | `automap find [<query>] [--slot <slot>]`, `automap show <kind> <id>` | Search and inspect the map, with evidence states. |
+| `automap audit` | Lists what the composition ships and writes `THIRD_PARTY_NOTICES.md` with every library's license text. |
 | `automap fetch`, `automap vendor` | Fill the caches for offline work; copy everything a build needs into the repo. |
 | `automap eject` | Leaves Automap: a plain CMake and vcpkg project remains. |
 

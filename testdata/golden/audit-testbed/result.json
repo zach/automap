@@ -1,0 +1,52 @@
+{
+  "command": "audit",
+  "cli_version": "0.0.0-dev",
+  "ok": true,
+  "summary": "2 libraries on an unreleased map, built with vcpkg 2026-09-26 at baseline d186940b2f0c4e8e5b4ff804af57d2a26fbfa091; Ubuntu clang version 21.1.8 on linux-x64-clang. Wrote THIRD_PARTY_NOTICES.md from the linux-x64-clang build.",
+  "warnings": [],
+  "failures": [],
+  "files_written": [
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "entries": [
+    {
+      "commit": "2222222222222222222222222222222222222222",
+      "content_hash": "sha512:00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002",
+      "id": "stub-ui",
+      "kind": "library",
+      "license": {
+        "class": "permissive",
+        "spdx": "MIT-0"
+      },
+      "name": "Stub UI",
+      "slots": [
+        "tools-ui"
+      ],
+      "source": {
+        "url": "https://github.com/zach/automap/tree/main/testdata/map/ports/stub-ui"
+      },
+      "variant": "default",
+      "version": "1.0.0"
+    },
+    {
+      "commit": "1111111111111111111111111111111111111111",
+      "content_hash": "sha512:00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+      "id": "stub-window",
+      "kind": "library",
+      "license": {
+        "class": "permissive",
+        "spdx": "MIT-0"
+      },
+      "name": "Stub Window",
+      "slots": [
+        "input",
+        "windowing"
+      ],
+      "source": {
+        "url": "https://github.com/zach/automap/tree/main/testdata/map/ports/stub-window"
+      },
+      "variant": "default",
+      "version": "1.0.0"
+    }
+  ]
+}

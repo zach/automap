@@ -33,8 +33,12 @@ Describing an existing engine that Automap did not create as a composition, so i
 _Avoid_: import, onboard, migrate
 
 **Audit**:
-Reporting what a composition ships: licenses, provenance and versions. Comes after v1, beyond license warnings at extend time.
+Reporting what a composition ships: each library's version, pin, license and source, and the toolchain and vcpkg release it builds with, through `automap audit`, which also writes the composition's third-party notices.
 _Avoid_: compliance check, scan
+
+**Third-party notices**:
+`THIRD_PARTY_NOTICES.md`, which `automap audit` writes at the repo's root: the license text of each library in the composition and of every other port vcpkg installed for it, from the copyright files vcpkg installs.
+_Avoid_: NOTICE file, attributions, credits
 
 **Port**:
 Bringing a composition to a new platform. Comes after v1.

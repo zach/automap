@@ -23,11 +23,14 @@ Always pass `--json` and act on the result: `ok`, a one-line `summary`, the `lev
 | to know whether the engine is wired correctly | `automap verify --json` |
 | to know whether the map has a library for something | `automap find <words> --json`, or `automap find --slot <slot> --json` |
 | a library's facts, hooks and variants | `automap show library <id> --json` |
+| what the engine is built with, its licenses, or third-party notices to ship (before a release, or a jam or hackathon submission) | `automap audit --json`, after `automap verify` on the platform you ship |
 | to turn the testbed into a game, build a release or ship it | read [`game.md`](game.md), beside this file |
 | a library the map doesn't have, or a patched one | read [`private-maps.md`](private-maps.md), beside this file |
 | to change the composition some other way | see **Changing a composition** below |
 
 `automap help` lists every command and `automap help <command>` its flags.
+
+`audit` builds nothing: its entries are the composition's libraries with their versions, pins, licenses and sources, and its summary names the map release, the vcpkg release and each platform's compiler, which together answer "what is this built with?". It writes `THIRD_PARTY_NOTICES.md` from the license texts vcpkg installed in the platform's `verify` build; `NOT_BUILT(<platform>)` means there is none yet, and `LICENSE_TEXT_MISSING(<library>)` means that library's notice has its license expression alone, so add its license text by hand.
 
 `start` writes the manifest, lock, vcpkg files, build fragments, glue and startup, then verifies on this machine. `extend` adds one library the same way: its slots, build fragment, bindings, setup glue and the glue of any pairing it completes, then re-resolves and verifies; it never overwrites glue already in the repo. A `LICENSE_WARNING(<library>)` warning means the library is copyleft or proprietary: tell the developer why before going on. Each library fills every slot it can unless `--slot <slot>=<library>` says otherwise. A library's variant comes after a colon, such as `dear-imgui:docking`. `start` reads the newest map release and the lock records it; later commands, `extend` included, read the release the lock records. Once a release is cached, everything but fetching works offline.
 
