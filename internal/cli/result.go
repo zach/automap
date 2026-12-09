@@ -54,6 +54,7 @@ type failure struct {
 	Code        string `json:"code"`
 	Rule        string `json:"rule,omitempty"`
 	Library     string `json:"library,omitempty"`
+	Recipe      string `json:"recipe,omitempty"`
 	Message     string `json:"message"`
 	DetailsFile string `json:"details_file,omitempty"`
 }

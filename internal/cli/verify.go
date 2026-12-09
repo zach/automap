@@ -58,7 +58,7 @@ func runVerify(m *mapmodel.Map, man *composition.Manifest, lock *composition.Loc
 	r.Level = out.Level
 	r.EvidenceFile = out.EvidenceFile
 	for _, f := range out.Failures {
-		r.Failures = append(r.Failures, failure{Code: f.Code, Rule: f.Rule, Library: f.Library, Message: f.Message, DetailsFile: f.DetailsFile})
+		r.Failures = append(r.Failures, failure{Code: f.Code, Rule: f.Rule, Library: f.Library, Recipe: f.Recipe, Message: f.Message, DetailsFile: f.DetailsFile})
 	}
 	for _, w := range out.Warnings {
 		r.warn(w.Code, w.Message)

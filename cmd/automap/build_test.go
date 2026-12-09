@@ -352,3 +352,21 @@ func TestHeadlessSettingsCanDifferByPlatform(t *testing.T) {
 		t.Errorf("run conditions' environment %v, want only %s's setting", env, hostPlatform)
 	}
 }
+
+// A build error in glue names the library and the recipe that wrote the
+// file, so the agent goes to that recipe's adaptation notes.
+func TestABuildErrorInGlueNamesItsRecipe(t *testing.T) {
+	repo := buildableRepo(t)
+	repo.Automap(t, startTestbed...).ExpectExit(t, 0)
+	glue := "glue/stub-ui/stub_ui_allocation.cpp"
+	repo.WriteFile(t, glue, clitest.Read(t, repo, glue)+"\nint broken = undeclared_in_glue;\n")
+
+	run := repo.Automap(t, "verify", "--map", "map", "--json")
+
+	run.ExpectExit(t, 1)
+	run.ExpectFailure(t, "BUILD_FAILED", "recipe stub-ui--allocation")
+	f := run.Result.Failures[0]
+	if f.Library != "stub-ui" || f.Recipe != "stub-ui--allocation" {
+		t.Errorf("the failure names library %q and recipe %q, want stub-ui and stub-ui--allocation", f.Library, f.Recipe)
+	}
+}
