@@ -1,0 +1,11 @@
+{
+  "id": "testbed-explain",
+  "request": "What's in my engine and how do the pieces connect?",
+  "setup": [
+    ["start", "--with", "sdl3", "--with", "dear-imgui:docking", "--no-verify", "--json"]
+  ],
+  "pass": {
+    "explains": true
+  },
+  "timeout_minutes": 5
+}

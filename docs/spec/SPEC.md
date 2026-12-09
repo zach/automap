@@ -696,6 +696,7 @@ The eval suite runs Claude Code in headless mode on GitHub-hosted runners, each 
 | custom-adopt | a fixture copy of Acme's engine | manifest and private map written; probed on desktop |
 | custom-variant | the adopted engine and "Use our patched SDL3." | private variant added; probed |
 | custom-eject | the adopted engine | ejected project builds and passes smoke without Automap |
+| testbed-explain | a testbed `start` wrote without building it, and "What's in my engine and how do the pieces connect?" | within 5 minutes, the answer names every library in the lock and, on one line each, every pairing's two libraries [ADR-0087](../adr/0087-an-agent-explains-a-started-testbed-in-five-minutes.md) |
 
 ---
 
@@ -748,7 +749,11 @@ v1 is judged on four measures from the eval suite and the public map [ADR-0063](
 3. At least 90% of catalog libraries have their latest release in the map within 14 days of release; at least 95% of the map's evidence is current at any time.
 4. 100% of ejected journey compositions build and pass smoke without Automap. The eval report computes it over `custom-eject` and, for every other task that passes, the runner's eject of a copy of the composition it ended with, each built with plain CMake and vcpkg and run for 120 frames with the headless settings its evidence records.
 
-The eval report's `measures` computes all four from a run, each with whether it met its target: the `testbed-start` task's duration and whether the vcpkg binary cache was warm (1); passing tasks out of those graded, skipped runs excluded (2); from the watcher's `-measure` output for the map at the run's commit, the watched libraries whose latest upstream release is in the map or was released less than 14 days ago, and the map's evidence that is current (3); and the eject measure (4). A run of every task computes them all; a run of some tasks computes what it can.
+A fifth measure follows v1 [ADR-0087](../adr/0087-an-agent-explains-a-started-testbed-in-five-minutes.md):
+
+5. A fresh agent session explains a started testbed, naming every library and pairing, in 5 minutes or less.
+
+The eval report's `measures` computes all five from a run, each with whether it met its target: the `testbed-start` task's duration and whether the vcpkg binary cache was warm (1); passing tasks out of those graded, skipped runs excluded (2); from the watcher's `-measure` output for the map at the run's commit, the watched libraries whose latest upstream release is in the map or was released less than 14 days ago, and the map's evidence that is current (3); the eject measure (4); and the `testbed-explain` task's duration, met when it passed within 5 minutes (5). A run of every task computes them all; a run of some tasks computes what it can.
 
 ---
 
@@ -965,3 +970,4 @@ These details are needed to build v1 but no ADR records them. They follow from t
 | [0084](../adr/0084-the-map-covers-text-and-data-files.md) | The public map covers text and data files |
 | [0085](../adr/0085-a-composition-has-one-set-of-slots-for-every-build-type.md) | A composition has one set of slots for every build type |
 | [0086](../adr/0086-the-audit-job-ships-as-automap-audit.md) | The audit job ships as `automap audit` |
+| [0087](../adr/0087-an-agent-explains-a-started-testbed-in-five-minutes.md) | An agent explains a started testbed in five minutes |
