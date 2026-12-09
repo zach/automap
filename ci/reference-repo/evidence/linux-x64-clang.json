@@ -7,13 +7,13 @@
       "environment": {
         "SDL_VIDEO_DRIVER": "offscreen"
       },
-      "runner_image": "ubuntu26 20261101.186.1",
+      "runner_image": "ubuntu26 20261129.15.1",
       "sanitizers": {}
     },
     "level": "probed",
     "map_release": "map-2026.11.11",
     "platform": "linux-x64-clang",
-    "produced_at": "2026-11-12T04:52:11Z",
+    "produced_at": "2026-12-09T02:08:31Z",
     "results": [
       {
         "rule": "allocation.hooks-before-first-allocation",

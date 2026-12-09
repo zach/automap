@@ -5,13 +5,13 @@
       "build_type": "Debug",
       "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
       "environment": {},
-      "runner_image": "macos26 20261102.0473.1",
+      "runner_image": "macos26 20261130.0538.1",
       "sanitizers": {}
     },
     "level": "probed",
     "map_release": "map-2026.11.11",
     "platform": "macos-arm64-appleclang",
-    "produced_at": "2026-11-12T04:57:39Z",
+    "produced_at": "2026-12-09T02:28:13Z",
     "results": [
       {
         "rule": "allocation.hooks-before-first-allocation",
