@@ -11,7 +11,7 @@
     "level": "probed",
     "map_release": "map-2026.11.11",
     "platform": "macos-arm64-appleclang",
-    "produced_at": "2026-12-09T02:28:13Z",
+    "produced_at": "2026-12-09T03:23:30Z",
     "results": [
       {
         "rule": "allocation.hooks-before-first-allocation",

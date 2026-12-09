@@ -11,7 +11,7 @@
     "level": "probed",
     "map_release": "map-2026.11.11",
     "platform": "windows-x64-msvc",
-    "produced_at": "2026-12-09T02:11:42Z",
+    "produced_at": "2026-12-09T03:07:47Z",
     "results": [
       {
         "rule": "allocation.hooks-before-first-allocation",
