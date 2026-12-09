@@ -27,7 +27,8 @@
         "show",
         "version",
         "resolve",
-        "remove"
+        "remove",
+        "audit"
       ]
     },
     "cli_version": {
@@ -109,7 +110,7 @@
     },
     "entries": {
       "type": "array",
-      "description": "find and show: the map entries found. show gives one entry with its definition and, for a library, a row of evidence per binding or pairing and platform. find gives a short entry per library: name, version, variants, slots, license, how it matched the query, and evidence_by_platform; when no library matches, the entries are the map's slots.",
+      "description": "find and show: the map entries found. show gives one entry with its definition and, for a library, a row of evidence per binding or pairing and platform. find gives a short entry per library: name, version, variants, slots, license, how it matched the query, and evidence_by_platform; when no library matches, the entries are the map's slots. audit gives an entry per library in the composition: name, version, variant, commit, content_hash, license, source and slots.",
       "items": {
         "type": "object",
         "required": [

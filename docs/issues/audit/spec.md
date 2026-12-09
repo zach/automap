@@ -1,6 +1,6 @@
 # Audit
 
-**Status:** ready-for-agent
+**Status:** done
 
 The product-wide spec is [`docs/spec/SPEC.md`](../../spec/SPEC.md); this file is the feature spec the tickets in this directory are cut from. Terms are defined in [`CONTEXT.md`](../../../CONTEXT.md). The decision is [ADR-0086](../../adr/0086-the-audit-job-ships-as-automap-audit.md).
 
@@ -24,7 +24,7 @@ A developer shipping a game on an Automap composition has to credit every librar
 ## Implementation Decisions
 
 - `audit` reads the lock (refusing `LOCK_EDITED` as every command does) and the map release it records, and builds nothing.
-- An entry is a library: `library`, `name`, `version`, `variant`, `commit`, `content_hash`, `license` (`spdx` and `class`), `source` (the map's `url`, or the in-repo `path`) and `slots`. Entries are sorted by library id.
+- An entry is a library, as the CLI result schema's entries are: `kind` (`library`), `id`, `name`, `version`, `variant`, `commit`, `content_hash`, `license` (`spdx` and `class`), `source` (the map's `url`, or the in-repo `path`) and `slots`. Entries are sorted by library id.
 - The summary names the map release, the vcpkg tool release and baseline from the map's build backend, and the compiler of each platform with `evidence/<platform>.json`.
 - The notices come from `build/automap/<platform>/vcpkg_installed/<triplet>/share/<port>/copyright`. Libraries come first, in id order; two libraries from one port (stb_image and stb_truetype) each have their own section with the port's text. The other ports follow in name order. vcpkg's helper ports (`vcpkg-*`) are left out.
 - `THIRD_PARTY_NOTICES.md` is rewritten on each run and listed in `files_written`. Its header names the platform its texts came from.

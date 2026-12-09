@@ -4,7 +4,7 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `SKILL.md` routes to audit and `game.md` names `THIRD_PARTY_NOTICES.md` among what to ship; golden files are updated.
-- [ ] The README's command table lists `automap audit`.
+- [x] `SKILL.md` routes to audit and `game.md` names `THIRD_PARTY_NOTICES.md` among what to ship; golden files are updated.
+- [x] The README's command table lists `automap audit`.
