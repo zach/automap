@@ -14,6 +14,7 @@ Synthesis of the eight Phase 1 research notes, written 2026-10-29. Every claim h
 | [06](06-verification.md) | CI cost, test ladder, headless graphics, pruning, signed evidence, staleness |
 | [07](07-spike-testbed-agent.md) | The testbed spike with an agent |
 | [08](08-spintacular-field-report.md) | The first game built on Automap 0.1.0: 50 findings checked against the code, and what the plan does with each |
+| [09](09-ai-game-hackathon-market-review.md) | An AI game hackathon's six proposed improvements checked against Automap's decisions, and what was taken from each |
 
 ## How far to trust this research
 
