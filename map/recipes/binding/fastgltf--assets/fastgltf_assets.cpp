@@ -3,10 +3,25 @@
 #include "fastgltf_assets.h"
 
 #include <cstring>
+#include <type_traits>
 #include <variant>
 #include <vector>
 
 #include "automap/assets.h"
+
+namespace {
+
+// sources::URI holds its URI directly in fastgltf 0.9 and in a box from 1.0.
+template <typename T>
+const fastgltf::URI& unboxed(const T& uri) {
+    if constexpr (std::is_same_v<T, fastgltf::URI>) {
+        return uri;
+    } else {
+        return *uri;
+    }
+}
+
+} // namespace
 
 fastgltf::Expected<fastgltf::Asset> am_fastgltf_load(const std::filesystem::path& path, fastgltf::Extensions extensions) {
     std::vector<std::byte> bytes;
@@ -20,13 +35,13 @@ fastgltf::Expected<fastgltf::Asset> am_fastgltf_load(const std::filesystem::path
     if (asset.error() != fastgltf::Error::None) return asset;
     for (fastgltf::Buffer& buffer : asset->buffers) {
         auto* uri = std::get_if<fastgltf::sources::URI>(&buffer.data);
-        if (uri == nullptr || !uri->uri.isLocalPath()) continue;
+        if (uri == nullptr || !unboxed(uri->uri).isLocalPath()) continue;
         std::vector<std::byte> contents;
-        if (!am::assets::read("fastgltf", (path.parent_path() / uri->uri.fspath()).string().c_str(), contents) ||
+        if (!am::assets::read("fastgltf", (path.parent_path() / unboxed(uri->uri).fspath()).string().c_str(), contents) ||
             contents.size() < uri->fileByteOffset + buffer.byteLength) {
             return fastgltf::Error::MissingExternalBuffer;
         }
-        fastgltf::sources::Array loaded{fastgltf::StaticVector<std::byte>(buffer.byteLength), uri->mimeType};
+        fastgltf::sources::Array loaded{decltype(fastgltf::sources::Array::bytes)(buffer.byteLength), uri->mimeType};
         std::memcpy(loaded.bytes.data(), contents.data() + uri->fileByteOffset, buffer.byteLength);
         buffer.data = std::move(loaded);
     }
